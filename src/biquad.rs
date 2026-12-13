@@ -646,9 +646,8 @@ impl Biquad {
         let n_frames = samples.len() / n_chan;
 
         for frame in 0..n_frames {
-            for ch in 0..n_chan {
+            for (ch, st) in self.states[..n_chan].iter_mut().enumerate() {
                 let i = frame * n_chan + ch;
-                let st = &mut self.states[ch];
                 let x = samples[i] as f64;
                 let y = c.b0 * x + st.s1;
                 st.s1 = c.b1 * x - c.a1 * y + st.s2;
