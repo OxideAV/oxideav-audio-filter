@@ -149,9 +149,8 @@ mod tests {
             )
             .unwrap();
         let got = read_s16(&out[0]);
-        // Conversion path: i16 -> f32 (/32768) -> mult -> clamp(-1, 1) ->
-        // back to i16 via *32767. A clamped sample becomes ±32767.
+        // Saturate to the full signed range on both sides.
         assert_eq!(got[0], i16::MAX);
-        assert_eq!(got[1], -i16::MAX);
+        assert_eq!(got[1], i16::MIN);
     }
 }

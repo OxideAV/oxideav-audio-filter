@@ -399,8 +399,7 @@ impl Spectrogram {
                 let f1 = (((yy + 1) * n_freq) / h).max(f0 + 1).min(n_freq);
 
                 let mut max_mag = 0.0f32;
-                for cx in s0..s1 {
-                    let col = &self.columns[cx];
+                for col in self.columns.iter().take(s1).skip(s0) {
                     for m in col.iter().take(f1).skip(f0) {
                         if *m > max_mag {
                             max_mag = *m;
