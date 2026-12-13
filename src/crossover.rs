@@ -19,7 +19,7 @@
 //!
 //! # Recurrence
 //!
-//! Two independent [`Biquad`](crate::Biquad) chains run in parallel per
+//! Two independent [`Biquad`] chains run in parallel per
 //! channel — one low-pass, one high-pass, both at `cutoff_hz`:
 //!
 //! ```text

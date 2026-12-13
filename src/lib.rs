@@ -1,9 +1,9 @@
 //! Pure-Rust audio filters for the oxideav framework.
 //!
 //! Each filter implements the [`AudioFilter`] trait and operates on
-//! [`AudioFrame`](oxideav_core::AudioFrame) values. All filters convert input
+//! [`AudioFrame`] values. All filters convert input
 //! samples to `f32` internally via [`sample_convert`] and convert back to the
-//! input format on output. The exception is [`Resample`](resample::Resample),
+//! input format on output. The exception is [`Resample`],
 //! whose output frame's `sample_rate` differs from its input but whose sample
 //! format is preserved.
 //!
@@ -19,197 +19,197 @@
 //!
 //! # Available filters
 //!
-//! - [`Volume`](volume::Volume) — gain (linear or dB) with hard clipping.
-//! - [`NoiseGate`](noise_gate::NoiseGate) — threshold-based gate with attack,
+//! - [`Volume`] — gain (linear or dB) with hard clipping.
+//! - [`NoiseGate`] — threshold-based gate with attack,
 //!   release, and hold.
-//! - [`Echo`](echo::Echo) — single-tap circular delay line with feedback and
+//! - [`Echo`] — single-tap circular delay line with feedback and
 //!   wet/dry mix.
-//! - [`Resample`](resample::Resample) — polyphase windowed-sinc rate
+//! - [`Resample`] — polyphase windowed-sinc rate
 //!   conversion.
-//! - [`Spectrogram`](spectrogram::Spectrogram) — STFT-based image renderer
+//! - [`Spectrogram`] — STFT-based image renderer
 //!   with PNG output.
-//! - [`DownmixFilter`](downmix::DownmixFilter) — channel-layout fold-down
+//! - [`DownmixFilter`] — channel-layout fold-down
 //!   (LoRo / LtRt / Average / Binaural).
-//! - [`Biquad`](biquad::Biquad) — second-order IIR EQ family (LPF /
+//! - [`Biquad`] — second-order IIR EQ family (LPF /
 //!   HPF / BPF in constant-skirt and constant-0dB-peak variants /
 //!   notch / peaking / low + high shelves in Q- and slope-(S)-
 //!   parameterised forms / all-pass) with bilinear-transform
 //!   coefficient derivation and a closed-form
 //!   `magnitude_response_db` evaluator.
-//! - [`Compressor`](compressor::Compressor) — soft-knee compressor with
+//! - [`Compressor`] — soft-knee compressor with
 //!   attack/release follower + make-up gain + selectable peak / RMS
 //!   detector.
-//! - [`Limiter`](limiter::Limiter) — brickwall peak limiter with
+//! - [`Limiter`] — brickwall peak limiter with
 //!   optional look-ahead.
-//! - [`DcBlocker`](dc_blocker::DcBlocker) — first-order IIR HPF at
+//! - [`DcBlocker`] — first-order IIR HPF at
 //!   sub-audible cutoff to remove DC offsets.
-//! - [`StereoWidener`](stereo_widener::StereoWidener) — M/S width
+//! - [`StereoWidener`] — M/S width
 //!   control with `width ∈ [0, 2]`.
-//! - [`Reverb`](reverb::Reverb) — Schroeder-style algorithmic reverb
+//! - [`Reverb`] — Schroeder-style algorithmic reverb
 //!   (4 parallel combs ║ 2 serial all-passes).
-//! - [`Tremolo`](tremolo::Tremolo) — sine-LFO amplitude modulation.
-//! - [`LoudnessITU`](loudness::LoudnessITU) — ITU-R BS.1770-4 / EBU
+//! - [`Tremolo`] — sine-LFO amplitude modulation.
+//! - [`LoudnessITU`] — ITU-R BS.1770-4 / EBU
 //!   R128 integrated-loudness measurement (LUFS).
-//! - [`PitchShift`](pitch_shift::PitchShift) — time-domain SOLA-style
+//! - [`PitchShift`] — time-domain SOLA-style
 //!   granular pitch shifter (`-12..=+12` semitones, no FFT).
-//! - [`Chorus`](chorus::Chorus) — 1..=4 LFO-modulated short delay taps.
-//! - [`Flanger`](flanger::Flanger) — short-delay comb with positive
+//! - [`Chorus`] — 1..=4 LFO-modulated short delay taps.
+//! - [`Flanger`] — short-delay comb with positive
 //!   feedback (sweeping resonance).
-//! - [`Phaser`](phaser::Phaser) — N cascaded all-pass sections with
+//! - [`Phaser`] — N cascaded all-pass sections with
 //!   LFO-modulated cutoffs.
-//! - [`Equalizer`](equalizer::Equalizer) — builder over N [`Biquad`]
+//! - [`Equalizer`] — builder over N [`Biquad`]
 //!   sections in series.
-//! - [`WhiteNoise`](white_noise::WhiteNoise) /
-//!   [`PinkNoise`](pink_noise::PinkNoise) /
-//!   [`BrownNoise`](brown_noise::BrownNoise) — splitmix64-seeded noise
+//! - [`WhiteNoise`] /
+//!   [`PinkNoise`] /
+//!   [`BrownNoise`] — splitmix64-seeded noise
 //!   generators with flat / 1/f / 1/f² spectra.
-//! - [`SilenceDetector`](silence_detector::SilenceDetector) — RMS-based
+//! - [`SilenceDetector`] — RMS-based
 //!   silence flag with attack/release envelope + hold.
-//! - [`Vibrato`](vibrato::Vibrato) — LFO-modulated delay-line pitch
-//!   shift (complement to [`Tremolo`](tremolo::Tremolo) which modulates
+//! - [`Vibrato`] — LFO-modulated delay-line pitch
+//!   shift (complement to [`Tremolo`] which modulates
 //!   amplitude).
-//! - [`AutoPan`](auto_pan::AutoPan) — LFO-modulated L/R stereo
+//! - [`AutoPan`] — LFO-modulated L/R stereo
 //!   placement.
-//! - [`Bitcrusher`](bitcrusher::Bitcrusher) — bit-depth quantisation
+//! - [`Bitcrusher`] — bit-depth quantisation
 //!   plus sample-and-hold rate reduction.
-//! - [`TapeSaturation`](tape_saturation::TapeSaturation) — `tanh`
+//! - [`TapeSaturation`] — `tanh`
 //!   soft-clip with asymmetric drive.
-//! - [`HumFilter`](hum_filter::HumFilter) — cascaded narrow notches at
+//! - [`HumFilter`] — cascaded narrow notches at
 //!   line-mains fundamental + harmonics.
-//! - [`Crossfeed`](crossfeed::Crossfeed) — headphone crossfeed:
+//! - [`Crossfeed`] — headphone crossfeed:
 //!   opposite-channel bleed, delayed by the interaural time difference
 //!   (default 300 µs, fractional-sample exact), head-shadow low-passed
 //!   (700 Hz one-pole), level-compensated so mono passes at unity.
 //!   Narrows the image the way loudspeakers in a room do — the
 //!   direction-preserving counterpart to the M/S-based wideners.
-//! - [`Crossover`](crossover::Crossover) — two-way LPF/HPF band split
+//! - [`Crossover`] — two-way LPF/HPF band split
 //!   at a configurable cutoff (output frame carries 2× input channels);
 //!   Butterworth-2 (12 dB/oct) or magnitude-flat Linkwitz-Riley-4
-//!   (24 dB/oct) slope via [`CrossoverSlope`](crossover::CrossoverSlope).
-//! - [`MidSide`](mid_side::MidSide) — explicit L/R ↔ M/S transcoder
+//!   (24 dB/oct) slope via [`CrossoverSlope`].
+//! - [`MidSide`] — explicit L/R ↔ M/S transcoder
 //!   (stateless, exact roundtrip).
-//! - [`EnvelopeFollower`](envelope_follower::EnvelopeFollower) — peak
+//! - [`EnvelopeFollower`] — peak
 //!   / RMS amplitude envelope detector (pass-through, observe via
 //!   `current()` / `current_db()`).
-//! - [`DeEsser`](de_esser::DeEsser) — split-band downward compressor
+//! - [`DeEsser`] — split-band downward compressor
 //!   targeting sibilance (LPF/HPF + per-band compressor on the high
 //!   half).
-//! - [`Wah`](wah::Wah) — LFO-swept resonant band-pass (classic wah
+//! - [`Wah`] — LFO-swept resonant band-pass (classic wah
 //!   sweep, logarithmic centre interpolation).
-//! - [`OctaveDoubler`](octave_doubler::OctaveDoubler) — full-wave-
+//! - [`OctaveDoubler`] — full-wave-
 //!   rectifier-based octave-up layer (Octavia-style), DC-blocked.
-//! - [`AdaptiveNoiseGate`](adaptive_noise_gate::AdaptiveNoiseGate) —
+//! - [`AdaptiveNoiseGate`] —
 //!   gate with a self-learned noise floor (slow one-pole learner +
 //!   margin-based open/close decision).
-//! - [`Exciter`](exciter::Exciter) — high-band saturation
+//! - [`Exciter`] — high-band saturation
 //!   psycho-acoustic enhancer (HPF + `tanh` waveshaper, dry-mixed).
-//! - [`MultibandCompressor`](multiband_compressor::MultibandCompressor) —
+//! - [`MultibandCompressor`] —
 //!   three-band (low / mid / high) independent compression with
 //!   Butterworth-2 crossovers.
-//! - [`StereoImager`](stereo_imager::StereoImager) — frequency-
+//! - [`StereoImager`] — frequency-
 //!   dependent stereo width (M/S side split into two bands with
 //!   independent width factors).
-//! - [`Talkbox`](talkbox::Talkbox) — LFO-morphed parallel formant
+//! - [`Talkbox`] — LFO-morphed parallel formant
 //!   band-pass bank (vowel filter, no carrier required).
-//! - [`TransientDesigner`](transient_designer::TransientDesigner) —
+//! - [`TransientDesigner`] —
 //!   two-envelope (fast / slow) attack + sustain shaper.
-//! - [`Ducker`](ducker::Ducker) — internally-keyed sidechain
+//! - [`Ducker`] — internally-keyed sidechain
 //!   compressor with safety-floored gain reduction.
-//! - [`GainNormalizer`](gain_normalizer::GainNormalizer) — slow-AGC
+//! - [`GainNormalizer`] — slow-AGC
 //!   programme-level normaliser with silence-freeze integrator.
-//! - [`FreqShifter`](freq_shifter::FreqShifter) — Hilbert-FIR SSB
+//! - [`FreqShifter`] — Hilbert-FIR SSB
 //!   frequency shifter (additive `Δf` in Hz, harmonic-destroying).
-//! - [`RingModulator`](ring_modulator::RingModulator) — sine-carrier
+//! - [`RingModulator`] — sine-carrier
 //!   amplitude multiplication (double-sideband suppressed-carrier AM:
 //!   `y = x · cos(2π·fc·n/fs)`, audible-carrier Dalek / bell effect).
-//! - [`HardClipper`](hard_clipper::HardClipper) — memoryless symmetric
+//! - [`HardClipper`] — memoryless symmetric
 //!   clipping distortion (`y = clamp(drive·x, -ceiling, +ceiling)`;
 //!   odd-harmonic fuzz / overdrive, distinct from the `tanh` soft-clip
-//!   in [`TapeSaturation`](tape_saturation::TapeSaturation)).
-//! - [`SlewLimiter`](slew_limiter::SlewLimiter) — slope-limited smoother
+//!   in [`TapeSaturation`]).
+//! - [`SlewLimiter`] — slope-limited smoother
 //!   that bounds the per-sample amplitude change to `max_slew_per_sec
 //!   / fs`. Linear-ramp response (vs the LPF's exponential response);
 //!   classic anti-zipper / portamento / anti-pop primitive. Supports
 //!   asymmetric rise / fall caps.
-//! - [`Expander`](expander::Expander) — proportional downward expander
+//! - [`Expander`] — proportional downward expander
 //!   (slope `-(R - 1)` per dB under threshold). Distinct from the
-//!   binary [`NoiseGate`](noise_gate::NoiseGate): a `2:1` setting
+//!   binary [`NoiseGate`]: a `2:1` setting
 //!   gives `2 dB` attenuation for each `1 dB` of under-shoot, fading
 //!   gracefully into silence instead of slamming closed. `ratio = ∞`
 //!   collapses to a hard downward gate; soft-knee width smooths the
 //!   threshold transition.
-//! - [`UpwardCompressor`](upward_compressor::UpwardCompressor) — the
+//! - [`UpwardCompressor`] — the
 //!   complementary dynamics quadrant: *boosts* quiet signal **below**
 //!   the threshold by `(1 - 1/R)` of each dB of under-shoot (capped at
 //!   `range_db`), leaving peaks above the threshold untouched. Narrows
 //!   the dynamic range from the bottom while preserving transients —
-//!   distinct from [`Compressor`](compressor::Compressor) (reduces
-//!   *above* threshold) and [`Expander`](expander::Expander)
+//!   distinct from [`Compressor`] (reduces
+//!   *above* threshold) and [`Expander`]
 //!   (attenuates *below*; this boosts). `ratio = ∞` lifts quiet signal
 //!   up to the threshold; soft-knee + range-cap.
-//! - [`UpwardExpander`](upward_expander::UpwardExpander) — the fourth
+//! - [`UpwardExpander`] — the fourth
 //!   and final dynamics quadrant: *boosts* loud signal **above** the
 //!   threshold by `(R - 1)` of each dB of over-shoot (capped at
 //!   `range_db`), leaving quiet signal below the threshold untouched.
 //!   Widens the dynamic range from the top — the range-widening
-//!   counterpart to [`Compressor`](compressor::Compressor) (which
+//!   counterpart to [`Compressor`] (which
 //!   narrows from the top by attenuating above), and the
-//!   above-threshold counterpart to [`Expander`](expander::Expander)
+//!   above-threshold counterpart to [`Expander`]
 //!   (which widens from the bottom by attenuating below). Re-opens
 //!   flattened transients / accentuates crescendos; soft-knee +
 //!   range-cap.
-//! - [`TruePeakDetector`](true_peak_detector::TruePeakDetector) — 4×
+//! - [`TruePeakDetector`] — 4×
 //!   polyphase oversampled inter-sample peak observer (dBTP).
 //!   Pass-through; reports `current_dbtp` / `max_dbtp` / `overs`
-//!   count. Distinct from [`Limiter`](limiter::Limiter) (sample-peak
-//!   reduction), [`EnvelopeFollower`](envelope_follower::EnvelopeFollower)
-//!   (smoothed envelope), and [`LoudnessITU`](loudness::LoudnessITU)
+//!   count. Distinct from [`Limiter`] (sample-peak
+//!   reduction), [`EnvelopeFollower`]
+//!   (smoothed envelope), and [`LoudnessITU`]
 //!   (K-weighted integrated loudness). 48-tap Kaiser-windowed FIR
 //!   (β chosen for ~100 dB stop-band) split into 4 polyphase
 //!   sub-filters of 12 taps each; `f64` accumulation; recovers the
 //!   ≈ 0 dBTP inter-sample peak of an `fs/4 + π/4`-phase full-scale
 //!   sine whose sample-peak is only `-3.01 dBFS`.
-//! - [`SvfFilter`](state_variable::SvfFilter) — Chamberlin
+//! - [`SvfFilter`] — Chamberlin
 //!   two-integrator-loop State Variable Filter. Simultaneous
 //!   LP / BP / HP / Notch taps from one recurrence, `f`-modulatable
 //!   per sample (single `sin` on `set_cutoff`). State-space topology
-//!   distinct from [`Biquad`](biquad::Biquad)'s Direct-Form-II-
+//!   distinct from [`Biquad`]'s Direct-Form-II-
 //!   Transposed transfer-function realisation. Stable while
 //!   `f_c < f_s / 6` and `Q ∈ [0.5, 50]`; clamped at the boundary.
-//! - [`MedianFilter`](median_filter::MedianFilter) — non-linear
+//! - [`MedianFilter`] — non-linear
 //!   sliding-window median filter for impulse-noise (click / pop)
 //!   removal. Per channel: keeps an `N`-sample ring buffer and emits
 //!   the median of the latest `N` samples as the output for every
 //!   input. Step edges that span more than `N / 2` samples pass
 //!   through unaltered, but isolated impulse outliers are entirely
 //!   discarded — a behaviour no linear LPF achieves. Complements the
-//!   restoration family ([`HumFilter`](hum_filter::HumFilter) on
-//!   cyclic-mains, [`DcBlocker`](dc_blocker::DcBlocker) on DC drift)
+//!   restoration family ([`HumFilter`] on
+//!   cyclic-mains, [`DcBlocker`] on DC drift)
 //!   by targeting transient impulse noise instead.
 //! - [`CrestFactorMeter`] —
 //!   pass-through observer reporting the peak-to-RMS ratio in dB over a
 //!   sliding rectangular window (default 400 ms, EBU R128 short-term
 //!   window). Distinct from
-//!   [`TruePeakDetector`](true_peak_detector::TruePeakDetector)
-//!   (absolute oversampled peak only), [`LoudnessITU`](loudness::LoudnessITU)
+//!   [`TruePeakDetector`]
+//!   (absolute oversampled peak only), [`LoudnessITU`]
 //!   (K-weighted integrated loudness only), and
-//!   [`EnvelopeFollower`](envelope_follower::EnvelopeFollower) (single
+//!   [`EnvelopeFollower`] (single
 //!   one-pole envelope, not a ratio). Reports `0 dB` on a square wave,
 //!   `3.01 dB` on a sine, `~5–8 dB` on heavy broadcast pop, `> 20 dB`
 //!   on sparse drum transients. Maintains running sum-of-squares for
 //!   RMS plus a monotonic deque for sliding `max |x|` — both `O(1)`
 //!   amortised per sample; periodic per-window sum-of-squares rebuild
 //!   bounds `f64` drift on long streams.
-//! - [`CombFilter`](comb_filter::CombFilter) — tunable comb filter
+//! - [`CombFilter`] — tunable comb filter
 //!   (feedforward FIR `y[n] = x[n] + g·x[n−D]` or feedback IIR
 //!   `y[n] = x[n] + g·damped(y[n−D])`) with optional one-pole LP
 //!   damping on the feedback path. Building block for resonators,
 //!   short-delay flange/chorus voices, plucked-string
 //!   ([`CombFilter::karplus_strong`]) synthesis, and comb-EQ
-//!   effects. Distinct from [`Echo`](echo::Echo) (single-tap audible
+//!   effects. Distinct from [`Echo`] (single-tap audible
 //!   repetition, no resonator framing), from
-//!   [`Flanger`](flanger::Flanger) (LFO-modulated delay length on
-//!   top of a feedback comb), and from [`Reverb`](reverb::Reverb)
+//!   [`Flanger`] (LFO-modulated delay length on
+//!   top of a feedback comb), and from [`Reverb`]
 //!   (four parallel combs + two serial all-passes presented as a
 //!   room simulator).
 //! - [`StereoCorrelationMeter`] — pass-through observer reporting the
@@ -224,15 +224,15 @@
 //!   (Σx, Σy, Σx², Σy², Σxy) at `O(1)` per sample, with a periodic
 //!   per-window rebuild bounding `f64` drift on long streams. Distinct
 //!   from
-//!   [`StereoWidener`](stereo_widener::StereoWidener) and
-//!   [`StereoImager`](stereo_imager::StereoImager) (both of which
+//!   [`StereoWidener`] and
+//!   [`StereoImager`] (both of which
 //!   *process* the stereo image), and from the single-channel meters
-//!   [`CrestFactorMeter`], [`TruePeakDetector`](true_peak_detector::TruePeakDetector),
-//!   and [`LoudnessITU`](loudness::LoudnessITU) (all of which collapse
+//!   [`CrestFactorMeter`], [`TruePeakDetector`],
+//!   and [`LoudnessITU`] (all of which collapse
 //!   stereo input to a per-channel-then-max summary, losing the
 //!   inter-channel phase term the correlation meter exposes).
-//! - [`PreEmphasis`](pre_emphasis::PreEmphasis) /
-//!   [`DeEmphasis`](de_emphasis::DeEmphasis) — paired analog-broadcast
+//! - [`PreEmphasis`] /
+//!   [`DeEmphasis`] — paired analog-broadcast
 //!   / tape / FM record EQ shelving filters with a shared
 //!   [`Curve`](pre_emphasis::Curve) family covering FM 50 µs / FM 75 µs
 //!   / ITU-R J.17 / RIAA 3180 + 318 + 75 µs / user-specified
@@ -243,11 +243,11 @@
 //! - [`DcOffsetMeter`] — pass-through observer reporting the
 //!   per-channel running mean (DC component) over a sliding
 //!   rectangular window (default 400 ms). Where
-//!   [`DcBlocker`](dc_blocker::DcBlocker) *removes* a DC bias with a
+//!   [`DcBlocker`] *removes* a DC bias with a
 //!   single-pole HPF, this meter *reports* it without altering the
 //!   signal. Distinct from the energy / phase observers —
 //!   [`CrestFactorMeter`] is insensitive to a constant offset (peak
-//!   and RMS grow together), [`LoudnessITU`](loudness::LoudnessITU)
+//!   and RMS grow together), [`LoudnessITU`]
 //!   has its own ITU-BS.1770 RLB HPF filtering DC away before the
 //!   K-weighting sum, [`StereoCorrelationMeter`] is mean-centred by
 //!   construction, [`ZeroCrossingRateMeter`] is only *indirectly*
@@ -258,7 +258,7 @@
 //!   drift on long streams. Channel-link picks the per-channel mean
 //!   with largest `|·|`, *sign preserved*, so equal-and-opposite
 //!   biases on a split stereo bed do not cancel in the readout.
-//! - [`Dither`](dither::Dither) — word-length-reduction requantizer
+//! - [`Dither`] — word-length-reduction requantizer
 //!   with TPDF / RPDF dither and first- / second-order error-feedback
 //!   noise shaping. The transparency-grade end-of-chain primitive for
 //!   float → fixed-point output: rounds onto the exact `bits`-wide
@@ -269,7 +269,7 @@
 //!   `NTF = 1 - z⁻¹` (+3 dB total, tilted +6 dB/oct) or
 //!   `NTF = (1 - z⁻¹)²` (+7.8 dB total, double zero at DC) moves the
 //!   noise out of the sensitive low/mid band. Distinct from
-//!   [`Bitcrusher`](bitcrusher::Bitcrusher) (creative degradation:
+//!   [`Bitcrusher`] (creative degradation:
 //!   bare quantisation + aliasing sample-and-hold, no dither, no
 //!   shaping).
 //! - [`ZeroCrossingRateMeter`] — pass-through observer reporting the
@@ -280,9 +280,9 @@
 //!   reach the trailing sample's predecessor to subtract its
 //!   contribution as it rotates out). Distinct from the energy /
 //!   amplitude observers — [`CrestFactorMeter`] reports peak-to-RMS,
-//!   [`TruePeakDetector`](true_peak_detector::TruePeakDetector)
-//!   reports oversampled inter-sample peak, [`LoudnessITU`](loudness::LoudnessITU)
-//!   reports K-weighted integrated loudness, [`EnvelopeFollower`](envelope_follower::EnvelopeFollower)
+//!   [`TruePeakDetector`]
+//!   reports oversampled inter-sample peak, [`LoudnessITU`]
+//!   reports K-weighted integrated loudness, [`EnvelopeFollower`]
 //!   reports a smoothed envelope; the zero-crossing meter alone
 //!   exposes the per-sample sign sequence, the proxy for spectral
 //!   centroid that classifies voiced vs unvoiced speech and tone vs
@@ -441,7 +441,7 @@ use oxideav_core::{AudioFrame, CodecParameters, Result, SampleFormat};
 ///
 /// Used to live on every `AudioFrame` (`format` / `channels` /
 /// `sample_rate`); the slim moved them to the stream's
-/// [`CodecParameters`](oxideav_core::CodecParameters). The
+/// [`CodecParameters`]. The
 /// [`AudioFilterAdapter`](crate::registry) shim reads them once from
 /// the input port spec at construction and re-supplies them per call so
 /// concrete filters don't have to negotiate per-frame.

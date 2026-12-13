@@ -36,7 +36,7 @@
 //! pathological boosts when `env_slow` collapses to zero.
 //!
 //! Both detectors use the one-pole exponential coefficient
-//! `α = 1 − exp(−1 / (τ · f_s))` from the [`EnvelopeFollower`]
+//! `α = 1 − exp(−1 / (τ · f_s))` from the [`EnvelopeFollower`](crate::envelope_follower::EnvelopeFollower)
 //! reference. The fast attack defaults to 1 ms, the slow attack to
 //! 35 ms; the release times trail by an order of magnitude — the
 //! conventional operating ranges for this effect class.

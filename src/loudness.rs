@@ -29,7 +29,7 @@
 //!
 //! Rather than copying those magic numbers we **derive** equivalent
 //! coefficients from the analog prototypes (high-shelf and 2-pole HPF)
-//! using the bilinear transform — the same machinery the [`biquad`]
+//! using the bilinear transform — the same machinery the [`biquad`](crate::biquad)
 //! module uses. At 48 kHz our derived coefficients agree with the
 //! BS.1770 reference values to within rounding.
 //!

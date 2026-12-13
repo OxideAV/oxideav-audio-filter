@@ -19,7 +19,7 @@
 //! `read_fractional` is linear interpolation between the two integer line
 //! indices straddling the requested fractional position. The *output is
 //! 100% wet* — vibrato is conventionally a pure-modulation effect; mix
-//! with the dry path via the upstream [`AudioFilter`](crate::AudioFilter)
+//! with the dry path via the upstream [`AudioFilter`]
 //! graph if a dry/wet blend is needed.
 //!
 //! # Pitch swing

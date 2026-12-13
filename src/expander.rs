@@ -42,7 +42,7 @@
 //!   `(threshold_db - W/2)` lower-knee edge is multiplied by `0`,
 //!   producing absolute silence. This is the limit of `-(R - 1) · under
 //!   = -∞ dB → gain 0`. The clamp `gr_db ≥ -200 dB` in
-//!   [`static_gain_reduction_db`] approximates this safely without
+//!   `static_gain_reduction_db` approximates this safely without
 //!   overflowing `10^(gr_db/20)`.
 //!
 //! # Difference from [`NoiseGate`]

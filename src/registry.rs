@@ -19,7 +19,7 @@ use crate::{AudioFilter, AudioStreamParams};
 /// runtime context's filter registry. Idempotent — last write wins
 /// per filter name.
 ///
-/// Also wired into [`oxideav_meta::register_all`] via the
+/// Also wired into `oxideav_meta::register_all` via the
 /// [`oxideav_core::register!`] macro below.
 pub fn register(ctx: &mut RuntimeContext) {
     ctx.filters.register("volume", Box::new(make_volume));

@@ -5,7 +5,7 @@
 //! to restore flat frequency response while also attenuating
 //! high-frequency channel noise. The cascade
 //! `pre_emphasis · de_emphasis` is a (near-)identity by construction; the
-//! two filters share the [`Curve`](crate::pre_emphasis::Curve) family and
+//! two filters share the [`Curve`] family and
 //! the same asymptotic-shelf parameter `G`.
 //!
 //! # First-order derivation (single-time-constant curves)
@@ -49,7 +49,7 @@
 //!   / ((1+c) + (1−c)) · (1) = 2/2 = 1`. ✓
 //! * **Nyquist gain.** `H_de(z=−1) = (b₀−b₁)/(1−a₁) = ((1+c/G)−(1−c/G))
 //!   / ((1+c)−(1−c)) = (2c/G)/(2c) = 1/G`. ✓ Exact inverse of
-//!   [`PreEmphasis`]'s `G` boost.
+//!   [`PreEmphasis`](crate::pre_emphasis::PreEmphasis)'s `G` boost.
 //!
 //! # Second-order derivation (RIAA)
 //!
@@ -201,7 +201,7 @@ impl Coeff2 {
     }
 }
 
-/// Streaming de-emphasis filter (inverse of [`PreEmphasis`]).
+/// Streaming de-emphasis filter (inverse of [`PreEmphasis`](crate::pre_emphasis::PreEmphasis)).
 #[derive(Debug, Clone)]
 pub struct DeEmphasis {
     curve: Curve,
@@ -232,7 +232,7 @@ impl DeEmphasis {
     /// Build with an explicit asymptotic gain `G` (clamped to
     /// `[1.0, 1000.0]`). For the cascade `pre · de` to be exactly
     /// inverse, `G` here must match the value used on the matching
-    /// [`PreEmphasis`].
+    /// [`PreEmphasis`](crate::pre_emphasis::PreEmphasis).
     pub fn with_gain(curve: Curve, asymptotic_gain: f32) -> Self {
         Self {
             curve,

@@ -30,7 +30,7 @@
 //!   with the Catmull–Rom tangent estimate (centred finite differences
 //!   of the bracketing samples). A C¹ cubic polynomial — markedly flatter
 //!   passband than linear for one extra tap pair.
-//! * [`Interp::Lagrange(n)`] — the order-`n` polynomial that passes
+//! * [`Interp::Lagrange(n)`](crate::frac_delay::Interp::Lagrange) — the order-`n` polynomial that passes
 //!   exactly through the `n + 1` nearest samples, evaluated with the
 //!   barycentric / product Lagrange basis
 //!   `Lⱼ(x) = Πₘ≠ⱼ (x − xₘ)/(xⱼ − xₘ)`. Order 1 reduces to `Linear`;

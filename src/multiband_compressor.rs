@@ -22,7 +22,7 @@
 //!                 f_lo (≈250 Hz) and f_hi (≈2500 Hz).
 //! ```
 //!
-//! Each band is processed by its own [`Compressor`](crate::Compressor)
+//! Each band is processed by its own [`Compressor`]
 //! (peak detector + one-pole follower + soft-knee static curve). The
 //! three bands are summed back per sample.
 //!
@@ -34,8 +34,8 @@
 //! tree (two cascaded LR2 of opposite polarity) gives perfect
 //! reconstruction at unity band gains; the same in-place biquad chain
 //! is sufficient for the mastering use-case described above and matches
-//! the rest of this crate's spectrum-split filters (cf. [`Crossover`],
-//! [`DeEsser`]).
+//! the rest of this crate's spectrum-split filters (cf. [`Crossover`](crate::crossover::Crossover),
+//! [`DeEsser`](crate::de_esser::DeEsser)).
 //!
 //! # Parameters
 //!

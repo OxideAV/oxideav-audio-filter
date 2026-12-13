@@ -440,7 +440,7 @@ impl Spectrogram {
     /// in the codec registry (PNG, JPEG, BMP, …) to write it to disk.
     /// Stream-level shape (Rgb24, width × height, identity time_base)
     /// must accompany the frame in a separate
-    /// [`CodecParameters`](oxideav_core::CodecParameters); the
+    /// [`CodecParameters`]; the
     /// downstream encoder reads them from there.
     pub fn finalize_frame(&self) -> VideoFrame {
         let rgb = self.finalize_rgb();

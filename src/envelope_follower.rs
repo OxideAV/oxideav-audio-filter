@@ -3,7 +3,7 @@
 //! The filter tracks the rectified-and-smoothed amplitude of the input
 //! signal so downstream stages (or external consumers) can sidechain on
 //! it. The audio passes through unchanged — listeners read the current
-//! envelope via [`EnvelopeFollower::current`] / [`current_db`] after
+//! envelope via [`EnvelopeFollower::current`] / `current_db` after
 //! each `process()` call.
 //!
 //! # Detector

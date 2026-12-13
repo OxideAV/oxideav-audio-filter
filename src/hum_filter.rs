@@ -1,7 +1,7 @@
 //! Hum filter — narrow notches at mains-frequency fundamentals and
 //! harmonics (50 Hz or 60 Hz).
 //!
-//! Cascaded series of [`Biquad`](crate::Biquad) notch sections placed at
+//! Cascaded series of [`Biquad`] notch sections placed at
 //! `fundamental_hz · k` for `k = 1, 2, …, n_harmonics`. Each notch is
 //! narrow (high `Q`) so audio just outside the line-hum bands passes
 //! through with minimal coloration.
