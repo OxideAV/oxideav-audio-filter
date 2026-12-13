@@ -200,6 +200,9 @@ fn read_sample(fmt: SampleFormat, bytes: &[u8]) -> f32 {
 
 fn write_sample(fmt: SampleFormat, value: f32, out: &mut [u8]) {
     let v = value.clamp(-1.0, 1.0);
+    // Invert read_sample's power-of-two normalization. Scaling by the
+    // positive maximum instead attenuates both signs by up to one LSB.
+    // The asymmetric positive endpoint is handled by saturation.
     match fmt {
         SampleFormat::U8 | SampleFormat::U8P => {
             let scaled = (v * 128.0 + 128.0).round().clamp(0.0, 255.0) as u8;
@@ -210,13 +213,13 @@ fn write_sample(fmt: SampleFormat, value: f32, out: &mut [u8]) {
             out[0] = scaled as u8;
         }
         SampleFormat::S16 | SampleFormat::S16P => {
-            let scaled = (v * 32767.0).round().clamp(-32768.0, 32767.0) as i16;
+            let scaled = (v * 32768.0).round().clamp(-32768.0, 32767.0) as i16;
             let bytes = scaled.to_le_bytes();
             out[0] = bytes[0];
             out[1] = bytes[1];
         }
         SampleFormat::S24 => {
-            let scaled = (v * S24_MAX as f32)
+            let scaled = (v * 8_388_608.0)
                 .round()
                 .clamp(-(S24_MAX as f32 + 1.0), S24_MAX as f32) as i32;
             out[0] = (scaled & 0xFF) as u8;
@@ -224,7 +227,7 @@ fn write_sample(fmt: SampleFormat, value: f32, out: &mut [u8]) {
             out[2] = ((scaled >> 16) & 0xFF) as u8;
         }
         SampleFormat::S32 | SampleFormat::S32P => {
-            let scaled = (v as f64 * 2_147_483_647.0)
+            let scaled = (v as f64 * 2_147_483_648.0)
                 .round()
                 .clamp(-2_147_483_648.0, 2_147_483_647.0) as i32;
             let bytes = scaled.to_le_bytes();
@@ -273,13 +276,7 @@ mod tests {
         assert_eq!(decoded.len(), 2);
         assert_eq!(decoded[0].len(), samples.len());
         let re = encode_from_f32(SampleFormat::S16, 2, &frame, &decoded).unwrap();
-        // Re-decode and compare
-        let again = decode_to_f32(&re, SampleFormat::S16, 2).unwrap();
-        for ch in 0..2 {
-            for i in 0..samples.len() {
-                assert!((again[ch][i] - decoded[ch][i]).abs() < 1.0e-4);
-            }
-        }
+        assert_eq!(re.data, frame.data);
     }
 
     #[test]
@@ -310,9 +307,20 @@ mod tests {
         let frame = make_frame(vec![bytes], raw.len() as u32);
         let decoded = decode_to_f32(&frame, SampleFormat::S24, 1).unwrap();
         let re = encode_from_f32(SampleFormat::S24, 1, &frame, &decoded).unwrap();
-        let again = decode_to_f32(&re, SampleFormat::S24, 1).unwrap();
-        for i in 0..raw.len() {
-            assert!((decoded[0][i] - again[0][i]).abs() < 1.0e-6);
+        assert_eq!(re.data, frame.data);
+    }
+
+    #[test]
+    fn wider_pcm_keeps_every_s16_value() {
+        let bytes = (i16::MIN..=i16::MAX).flat_map(i16::to_le_bytes).collect();
+        let frame = make_frame(vec![bytes], 32_768);
+        let pcm = decode_to_f32(&frame, SampleFormat::S16, 2).unwrap();
+        for wide in [SampleFormat::S24, SampleFormat::S32, SampleFormat::S32P] {
+            let widened = encode_from_f32(wide, 2, &frame, &pcm).unwrap();
+            let decoded = decode_to_f32(&widened, wide, 2).unwrap();
+            assert_eq!(decoded, pcm, "{wide:?}");
+            let restored = encode_from_f32(SampleFormat::S16, 2, &frame, &decoded).unwrap();
+            assert_eq!(restored.data, frame.data);
         }
     }
 }
