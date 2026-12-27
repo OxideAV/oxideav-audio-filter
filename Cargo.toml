@@ -14,7 +14,7 @@ keywords = ["multimedia", "audio", "filter", "resample", "effects"]
 categories = ["multimedia::audio"]
 
 [dependencies]
-oxideav-core = "0.1"
+oxideav-core = "0.3"
 serde_json = "1"
 
 [dev-dependencies]
